@@ -73,3 +73,38 @@
 [data-status]:empty {
   display: none;
 }
+
+#receipt:focus {
+  outline: none;
+}
+
+[data-lookup]:has(#receipt:focus-visible) label {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.field-error {
+  margin: 0;
+  color: #963519;
+  font-size: 14px;
+}
+
+.field-error:not(:empty) {
+  margin-top: 8px;
+  animation: reveal 200ms ease-out;
+}
+
+[data-result]:has(> .copy-code) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+[data-result]:has(> .copy-code) > :is(strong, p) {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+[data-result] > .copy-code {
+  margin-top: 0;
+}

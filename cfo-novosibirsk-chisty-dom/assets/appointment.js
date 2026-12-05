@@ -76,7 +76,83 @@
     for(const b of find('.times').children)b.setAttribute('aria-pressed',String(b.textContent===c.time.value));
     for (const field of timeFields) field.disabled = Boolean(c.slot.value);
   }
-  form.addEventListener('submit',e=>{if(!c.slot.value&&c.time.value&&!c.day.value){e.preventDefault();e.stopImmediatePropagation();find('[data-slots]').textContent='Выберите дату для указанного времени.';find('.days button:not(:disabled)')?.focus();}},true);
+  const dayError = find('#day-error');
+  form.addEventListener('submit', event => {
+    if (c.slot.value || !c.time.value || c.day.value) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    dayError.textContent = 'Выберите дату для указанного времени.';
+    find('.days button:not(:disabled)')?.focus();
+  }, true);
+  form.addEventListener('input', () => {
+    if (c.day.value || !c.time.value || c.slot.value) dayError.textContent = '';
+  });
+
+  function areaError() {
+    const validity = c.area.validity;
+    if (validity.badInput) return 'Введите площадь числом.';
+    if (validity.valueMissing) return 'Укажите площадь помещения.';
+    if (validity.rangeUnderflow) return 'Укажите площадь от ' + c.area.min + ' м².';
+    if (validity.rangeOverflow) return 'Укажите площадь до ' + c.area.max + ' м².';
+    return 'Укажите площадь с точностью до 0,1 м².';
+  }
+
+  function inlineValidation(targetForm, rules) {
+    const groups = new Map();
+    for (const field of rules.keys()) {
+      const id = field.getAttribute('aria-describedby');
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(field);
+    }
+    const displayed = new Set();
+    let firstInvalid;
+    function updateError(id, fields) {
+      const first = fields.find(field => field.willValidate && !field.validity.valid);
+      const message = first ? rules.get(first)() : '';
+      const error = document.getElementById(id);
+      if (error.textContent !== message) error.textContent = message;
+      for (const field of fields) {
+        if (field.willValidate && !field.validity.valid) field.setAttribute('aria-invalid', 'true');
+        else field.removeAttribute('aria-invalid');
+      }
+      if (!first) displayed.delete(id);
+    }
+    targetForm.addEventListener('invalid', event => {
+      const field = event.target;
+      if (!rules.has(field)) return;
+      event.preventDefault();
+      const id = field.getAttribute('aria-describedby');
+      displayed.add(id);
+      updateError(id, groups.get(id));
+      if (firstInvalid) return;
+      firstInvalid = field;
+      queueMicrotask(() => {
+        firstInvalid.focus();
+        firstInvalid = undefined;
+      });
+    }, true);
+    targetForm.addEventListener('input', () => {
+      for (const id of displayed) updateError(id, groups.get(id));
+    });
+    targetForm.addEventListener('reset', () => {
+      for (const id of displayed) document.getElementById(id).textContent = '';
+      for (const field of rules.keys()) field.removeAttribute('aria-invalid');
+      displayed.clear();
+    });
+  }
+
+  const receipt = find('#receipt');
+  inlineValidation(form, new Map([
+    [c.area, areaError],
+    [hoursField, () => hoursField.validationMessage],
+    [minutesField, () => minutesField.validationMessage],
+  ]));
+  inlineValidation(receipt.form, new Map([
+    [receipt, () => receipt.validity.valueMissing
+      ? 'Введите код обращения.'
+      : 'Проверьте код. В нём должно быть 32 символа — цифры и буквы от A до F.'],
+  ]));
+  form.addEventListener('reset', () => { dayError.textContent = ''; });
   new MutationObserver(()=>{slots();summary();}).observe(c.slot,{childList:true});
   form.addEventListener('input',summary);
   form.addEventListener('reset',()=>queueMicrotask(()=>{month=utc(today());month.setUTCDate(1);root.querySelectorAll('.choice input').forEach((r,i)=>r.checked=i===c.subject.selectedIndex);calendar();slots();setExactTime();}));
@@ -102,6 +178,7 @@
       event.preventDefault();
       const opening = !disclosure.open || disclosure.hasAttribute('data-closing');
       const from = disclosure.open ? content.getBoundingClientRect().height : 0;
+      const fromOpacity = disclosure.open ? getComputedStyle(content).opacity : 0;
       animation?.cancel();
       if (reducedMotion.matches) {
         settle(opening);
@@ -113,8 +190,11 @@
       disclosure.setAttribute('data-animating', '');
       content.inert = !opening;
       animation = content.animate(
-        [{ height: `${from}px` }, { height: opening ? `${content.scrollHeight}px` : '0px' }],
-        { duration: 240, easing: 'ease-in-out' },
+        [
+          { height: `${from}px`, opacity: fromOpacity },
+          { height: opening ? `${content.scrollHeight}px` : '0px', opacity: opening ? 1 : 0 },
+        ],
+        { duration: 300, easing: 'ease-in-out' },
       );
       animation.onfinish = () => settle(opening);
     });
