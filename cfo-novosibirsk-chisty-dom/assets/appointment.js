@@ -81,4 +81,42 @@
   form.addEventListener('input',summary);
   form.addEventListener('reset',()=>queueMicrotask(()=>{month=utc(today());month.setUTCDate(1);root.querySelectorAll('.choice input').forEach((r,i)=>r.checked=i===c.subject.selectedIndex);calendar();slots();setExactTime();}));
   calendar();slots();summary();
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const disclosure of root.querySelectorAll('details.disclosure')) {
+    const trigger = disclosure.querySelector(':scope > summary');
+    const content = disclosure.querySelector(':scope > .disclosure-content');
+    let animation;
+
+    function settle(open) {
+      disclosure.open = open;
+      disclosure.removeAttribute('data-animating');
+      disclosure.removeAttribute('data-closing');
+      content.inert = false;
+      animation = undefined;
+    }
+
+    trigger.addEventListener('click', event => {
+      if (!animation && (reducedMotion.matches || !content.animate)) return;
+
+      event.preventDefault();
+      const opening = !disclosure.open || disclosure.hasAttribute('data-closing');
+      const from = disclosure.open ? content.getBoundingClientRect().height : 0;
+      animation?.cancel();
+      if (reducedMotion.matches) {
+        settle(opening);
+        return;
+      }
+
+      disclosure.open = true;
+      disclosure.toggleAttribute('data-closing', !opening);
+      disclosure.setAttribute('data-animating', '');
+      content.inert = !opening;
+      animation = content.animate(
+        [{ height: `${from}px` }, { height: opening ? `${content.scrollHeight}px` : '0px' }],
+        { duration: 240, easing: 'ease-in-out' },
+      );
+      animation.onfinish = () => settle(opening);
+    });
+  }
 })();

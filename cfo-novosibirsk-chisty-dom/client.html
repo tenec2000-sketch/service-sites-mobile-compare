@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f4f7f2"><title>Чистый Дом · Заявка на уборку</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/appointment.css?v=3"><script defer src="../ui/booking.js"></script><script defer src="assets/appointment.js?v=2"></script></head><body>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f4f7f2"><title>Чистый Дом · Заявка на уборку</title><link rel="icon" href="assets/favicon.svg"><link rel="stylesheet" href="assets/appointment.css?v=4"><script defer src="../ui/booking.js"></script><script defer src="assets/appointment.js?v=3"></script></head><body>
 <header><div class="bar"><a class="logo" href="./index.html"><span class="mark" aria-hidden="true">⌂</span>Чистый Дом</a><span>Новосибирск</span></div></header>
 <main class="customer-booking" data-tenant="cfo-novosibirsk-chisty-dom" data-zone="Asia/Novosibirsk">
 <a class="back" href="./index.html">← На сайт компании</a><h1>Заявка на уборку</h1>
@@ -20,4 +20,14 @@
 </div></div></section>
 <button type="submit" class="primary" disabled>Оставить заявку</button></form><div class="result" data-result role="status"></div><noscript>Для онлайн-записи включите JavaScript.</noscript></div>
 <aside><div class="ticket"><span class="stamp" aria-hidden="true">⌂</span><h2>Ваша уборка</h2><dl><div><dt>Услуга</dt><dd data-line="subject"></dd></div><div><dt>Площадь</dt><dd data-line="area">—</dd></div><div><dt>Когда</dt><dd data-line="when">По согласованию</dd></div></dl><output data-price></output></div>
-<details class="status-block"><summary>Проверить статус по коду</summary><form data-lookup><label class="label" for="receipt">Код обращения</label><input id="receipt" name="code" required minlength="32" maxlength="32" autocomplete="off"><button type="submit" class="secondary">Проверить статус</button></form><p data-status role="status"></p></details></aside></div></main></body></html>
+<details class="status-block disclosure">
+  <summary>Проверить статус по коду</summary>
+  <div class="disclosure-content">
+    <form data-lookup>
+      <label class="label" for="receipt">Код обращения</label>
+      <input id="receipt" name="code" required minlength="32" maxlength="32" autocomplete="off">
+      <button type="submit" class="secondary">Проверить статус</button>
+    </form>
+    <p data-status role="status"></p>
+  </div>
+</details></aside></div></main></body></html>

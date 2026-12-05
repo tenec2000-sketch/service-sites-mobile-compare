@@ -22,3 +22,54 @@
   background: transparent;
   text-align: center;
 }
+
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary:focus {
+  outline: none;
+}
+
+.disclosure > summary:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.disclosure > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 240ms ease;
+}
+
+.disclosure[open]:not([data-closing]) > summary::after {
+  transform: rotate(225deg);
+}
+
+.disclosure-content {
+  display: flow-root;
+}
+
+.disclosure[data-animating] > .disclosure-content {
+  overflow: hidden;
+}
+
+[data-status]:empty {
+  display: none;
+}
