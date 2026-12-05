@@ -4,8 +4,6 @@
 .meter input:focus,
 .time-parts input:focus {
   outline: none;
-  background: var(--soft);
-  border-radius: 5px;
 }
 
 .time-parts {
