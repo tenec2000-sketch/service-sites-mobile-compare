@@ -8,7 +8,16 @@
 <label class="label" for="area">Площадь помещения</label><div class="meter"><button type="button" data-adjust="-1" aria-label="Уменьшить площадь">−</button><div><input id="area" type="number" name="area" inputmode="decimal" min="1" max="100000" step="0.1" placeholder="0" required><span>м²</span></div><button type="button" data-adjust="1" aria-label="Увеличить площадь">+</button></div></section>
 <section><h2>Дата и время</h2><select hidden name="slot"><option value="">Желаемое время</option></select><div class="slots" role="group" aria-label="Свободное время"></div><p data-slots role="status">Загружаем расписание…</p>
 <div class="preferred"><input name="day" type="hidden"><input name="time" type="hidden"><div class="calendar"><div class="month"><strong aria-live="polite"></strong><div><button type="button" data-month="-1" aria-label="Предыдущий месяц">‹</button><button type="button" data-month="1" aria-label="Следующий месяц">›</button></div></div><div class="week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div><div class="days" role="group" aria-label="Желаемая дата"></div></div>
-<label class="label" for="exact">Желаемое время <small>по Новосибирску</small></label><div class="times" role="group" aria-label="Варианты желаемого времени"></div><div class="exact"><label for="exact">Своё время</label><input id="exact" type="text" inputmode="numeric" maxlength="5" placeholder="чч:мм" autocomplete="off" aria-label="Своё время, часы и минуты"></div></div></section>
+<p class="label">Желаемое время <small>по Новосибирску</small></p>
+<div class="times" role="group" aria-label="Варианты желаемого времени"></div>
+<div class="exact" role="group" aria-labelledby="exact-label">
+  <span id="exact-label">Своё время</span>
+  <div class="time-parts">
+    <input id="hours" type="text" inputmode="numeric" maxlength="2" placeholder="чч" autocomplete="off" aria-label="Часы">
+    <span aria-hidden="true">:</span>
+    <input id="minutes" type="text" inputmode="numeric" maxlength="2" placeholder="мм" autocomplete="off" aria-label="Минуты">
+  </div>
+</div></div></section>
 <button type="submit" class="primary" disabled>Оставить заявку</button></form><div class="result" data-result role="status"></div><noscript>Для онлайн-записи включите JavaScript.</noscript></div>
 <aside><div class="ticket"><span class="stamp" aria-hidden="true">⌂</span><h2>Ваша уборка</h2><dl><div><dt>Услуга</dt><dd data-line="subject"></dd></div><div><dt>Площадь</dt><dd data-line="area">—</dd></div><div><dt>Когда</dt><dd data-line="when">По согласованию</dd></div></dl><output data-price></output></div>
 <details class="status-block"><summary>Проверить статус по коду</summary><form data-lookup><label class="label" for="receipt">Код обращения</label><input id="receipt" name="code" required minlength="32" maxlength="32" autocomplete="off"><button type="submit" class="secondary">Проверить статус</button></form><p data-status role="status"></p></details></aside></div></main></body></html>

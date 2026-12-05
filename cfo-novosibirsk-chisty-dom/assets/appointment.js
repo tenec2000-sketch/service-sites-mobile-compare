@@ -31,14 +31,41 @@
     }
   }
   for(const b of root.querySelectorAll('[data-month]'))b.onclick=()=>{month.setUTCMonth(month.getUTCMonth()+Number(b.dataset.month));calendar();animate(find('.days'));};
-  const exact=find('#exact');
-  function time(v){c.time.value=v;exact.value=v;exact.setCustomValidity('');notify(c.time);}
-  for(const value of ['09:00','12:00','15:00','18:00'])find('.times').append(btn(value,()=>time(c.time.value===value?'':value)));
-  function parseTime(){
-    const raw=exact.value.trim(),digits=raw.replace(/^(\d{1,2})(\d{2})$/,'$1:$2'),valid=/^([01]?\d|2[0-3]):[0-5]\d$/.test(digits);
-    exact.setCustomValidity(raw&&!valid?'Введите время в формате чч:мм.':'');c.time.value=valid?digits.padStart(5,'0'):'';notify(c.time);
+  const hoursField = find('#hours');
+  const minutesField = find('#minutes');
+  const timeFields = [hoursField, minutesField];
+
+  function time(value) {
+    const [hours = '', minutes = ''] = value.split(':');
+    hoursField.value = hours;
+    minutesField.value = minutes;
+    setExactTime();
   }
-  exact.addEventListener('input',parseTime);exact.addEventListener('blur',()=>{if(c.time.value)exact.value=c.time.value;});
+  for(const value of ['09:00','12:00','15:00','18:00'])find('.times').append(btn(value,()=>time(c.time.value===value?'':value)));
+
+  function setExactTime() {
+    const hours = hoursField.value;
+    const minutes = minutesField.value;
+    const hoursError = hours && Number(hours) > 23 ? 'Введите часы от 00 до 23.' : '';
+    const minutesError = minutes && Number(minutes) > 59 ? 'Введите минуты от 00 до 59.' : '';
+    hoursField.setCustomValidity(hoursError || (!hours && minutes ? 'Введите часы.' : ''));
+    minutesField.setCustomValidity(minutesError || (!minutes && hours ? 'Введите минуты.' : ''));
+    c.time.value = hours && minutes && !hoursError && !minutesError
+      ? hours.padStart(2, '0') + ':' + minutes.padStart(2, '0')
+      : '';
+    notify(c.time);
+  }
+
+  for (const field of timeFields) {
+    field.addEventListener('input', () => {
+      const digits = field.value.replace(/\D/g, '');
+      if (digits !== field.value) field.value = digits;
+      setExactTime();
+    });
+    field.addEventListener('blur', () => {
+      if (field.value && field.validity.valid) field.value = field.value.padStart(2, '0');
+    });
+  }
   function slots(){
     const host=find('.slots');host.replaceChildren();if(c.slot.options.length<2)return;
     for(const o of c.slot.options){const b=btn(o.text,()=>{c.slot.value=o.value;notify(c.slot);slots();});b.setAttribute('aria-pressed',String(o.selected));host.append(b);}
@@ -47,11 +74,11 @@
     find('[data-line="subject"]').textContent=c.subject.value;find('[data-line="area"]').textContent=c.area.value?c.area.value+' м²':'—';
     find('[data-line="when"]').textContent=c.slot.value?c.slot.selectedOptions[0].text:[c.day.value&&fmt(utc(c.day.value),{day:'numeric',month:'long'}),c.time.value].filter(Boolean).join(', ')||'По согласованию';
     for(const b of find('.times').children)b.setAttribute('aria-pressed',String(b.textContent===c.time.value));
-    exact.disabled=Boolean(c.slot.value);if(exact.disabled)exact.setCustomValidity('');
+    for (const field of timeFields) field.disabled = Boolean(c.slot.value);
   }
   form.addEventListener('submit',e=>{if(!c.slot.value&&c.time.value&&!c.day.value){e.preventDefault();e.stopImmediatePropagation();find('[data-slots]').textContent='Выберите дату для указанного времени.';find('.days button:not(:disabled)')?.focus();}},true);
   new MutationObserver(()=>{slots();summary();}).observe(c.slot,{childList:true});
   form.addEventListener('input',summary);
-  form.addEventListener('reset',()=>queueMicrotask(()=>{month=utc(today());month.setUTCDate(1);root.querySelectorAll('.choice input').forEach((r,i)=>r.checked=i===c.subject.selectedIndex);calendar();slots();summary();}));
+  form.addEventListener('reset',()=>queueMicrotask(()=>{month=utc(today());month.setUTCDate(1);root.querySelectorAll('.choice input').forEach((r,i)=>r.checked=i===c.subject.selectedIndex);calendar();slots();setExactTime();}));
   calendar();slots();summary();
 })();
